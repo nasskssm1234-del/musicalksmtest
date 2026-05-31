@@ -1,0 +1,32 @@
+services:
+  bot:
+    image: node:20
+    container_name: ksm-musicbot-v4
+    working_dir: /app
+    command: sh -c "npm install && npm start"
+    volumes:
+      - ./:/app
+    env_file:
+      - .env
+    depends_on:
+      - lavalink
+    restart: unless-stopped
+    ports:
+      - "${PORT:-5000}:5000"
+
+  lavalink:
+    image: ghcr.io/lavalink-devs/lavalink:4
+    container_name: ksm-lavalink-v4
+    volumes:
+      - ./lavalink/application.yml:/opt/Lavalink/application.yml
+      - ./lavalink/plugins:/opt/Lavalink/plugins
+      - ./lavalink/logs:/opt/Lavalink/logs
+    environment:
+      - LAVALINK_SERVER_PASSWORD=${LAVALINK_SERVER_PASSWORD:-ksm-v4-password}
+      - SPOTIFY_CLIENT_ID=${SPOTIFY_CLIENT_ID:-}
+      - SPOTIFY_CLIENT_SECRET=${SPOTIFY_CLIENT_SECRET:-}
+      - APPLE_MUSIC_TOKEN=${APPLE_MUSIC_TOKEN:-}
+      - DEEZER_MASTER_KEY=${DEEZER_MASTER_KEY:-}
+    restart: unless-stopped
+    ports:
+      - "2333:2333"
